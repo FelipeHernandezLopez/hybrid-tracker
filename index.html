@@ -1303,9 +1303,29 @@ const FOODS = [
   ["huevo", "Huevo", "1 huevo", 6, 0], ["pollo", "Pechuga de pollo", "100 g cocida", 31, 0], ["atun", "Atún en lata", "1 lata escurrida (~120 g)", 26, 0],
   ["res", "Carne de res magra", "100 g cocida", 27, 0], ["cerdo", "Carne molida de cerdo", "100 g cocida", 25, 1], ["pavo", "Carne molida de pavo", "100 g cocida", 27, 0], ["muslo", "Muslo de pollo sin piel", "1 muslo mediano (~80 g de carne)", 20, 0], ["pescado", "Pescado o salmón", "150 g", 30, 0],
   ["whey", "Proteína en polvo", "1 scoop (30 g)", 24, 0], ["griego", "Yogur griego", "1 vaso (150 g)", 15, 0], ["cottage", "Cottage cheese", "½ envase (100 g)", 11, 0],
-  ["tofu", "Tofu firme", "100 g", 13, 0], ["gouda", "Queso gouda", "2 lonchas (30 g)", 8, 1], ["leche", "Leche", "1 vaso (250 ml)", 8, 0], ["lentejas", "Lentejas o frijoles", "1 plato (200 g cocidos)", 18, 0],
+  ["tofu", "Tofu firme", "100 g", 13, 0], ["gouda", "Queso gouda", "2 lonchas (30 g)", 8, 1], ["leche", "Leche", "1 vaso (250 ml)", 8, 0], ["lentejas", "Frijoles o lentejas", "1 plato hondo con caldo (≈ 1 taza de granos)", 15, 0],
   ["jamon", "Jamón o fiambre (serrano, york, pavo)", "50 g · 3-4 lonchas", 12, 0]
 ];
+// dibujos de línea en el ámbar de la app (1 dic): uno por alimento
+const FICO = {
+  huevo: '<path d="M5 13l3-2 2.5 2.5L13 11l2.5 2.5L19 11v3a7 7 0 0 1-14 0z"/><circle cx="12" cy="7.5" r="3.3"/><circle cx="13.2" cy="7" r=".6" fill="currentColor"/><path d="M15.2 7.6l1.6.5-1.6.5"/>',
+  pollo: '<circle cx="15.5" cy="7" r="2.4"/><path d="M14.6 4.6q1-1.8 2 0M17.8 7l1.6.6-1.6.6"/><path d="M13.2 8.6Q6 7 5 12q-1 6 6 7.5 7 .5 7-6 0-2.5-1.6-4.6"/><path d="M5.4 11L3.5 7.5l3.6 2M10.5 19.5V22M13.5 19.5V22"/>',
+  muslo: '<ellipse cx="14.5" cy="8.5" rx="5.2" ry="4" transform="rotate(-45 14.5 8.5)"/><path d="M11 12l-4.5 4.5"/><circle cx="5.2" cy="16" r="1.3"/><circle cx="7.4" cy="18.4" r="1.3"/>',
+  atun: '<rect x="3" y="7" width="18" height="10" rx="2.5"/><path d="M6.5 12q3-3 7 0-4 3-7 0zM13.5 12l3-2v4z"/>',
+  res: '<path d="M8 8h8v6.5a4 4 0 0 1-8 0z"/><path d="M8 8.5Q4.5 8.5 4.5 5M16 8.5q3.5 0 3.5-3.5M8 10.5l-3 1M16 10.5l3 1"/><ellipse cx="12" cy="15.5" rx="3" ry="2"/><circle cx="10" cy="11" r=".6" fill="currentColor"/><circle cx="14" cy="11" r=".6" fill="currentColor"/>',
+  cerdo: '<circle cx="12" cy="13" r="7"/><path d="M7.2 8L6 4l4 2.2M16.8 8L18 4l-4 2.2"/><ellipse cx="12" cy="15" rx="3" ry="2"/><circle cx="11" cy="15" r=".5" fill="currentColor"/><circle cx="13" cy="15" r=".5" fill="currentColor"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="14.5" cy="11" r=".6" fill="currentColor"/>',
+  pavo: '<path d="M4 15a8 8 0 0 1 16 0M7 15a5 5 0 0 1 10 0"/><circle cx="12" cy="15.5" r="3.2"/><circle cx="12" cy="10.6" r="1.6"/><path d="M10.5 18.5V21M13.5 18.5V21"/>',
+  pescado: '<path d="M3 12q5.5-6.5 12 0-6.5 6.5-12 0zM15 12l5-4v8z"/><circle cx="7" cy="11.4" r=".6" fill="currentColor"/>',
+  whey: '<rect x="9" y="3" width="6" height="3" rx=".8"/><path d="M8 6h8l-1 3v10a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V9z"/><path d="M9 12.5h6"/>',
+  griego: '<path d="M4 11h16a8 8 0 0 1-16 0zM15 11l3.5-6"/>',
+  cottage: '<path d="M5.5 8h13L17 19.5H7z"/><path d="M5 8h14"/><path d="M9 12h6"/>',
+  tofu: '<path d="M4 9l8-4 8 4v7l-8 4-8-4zM4 9l8 4 8-4M12 13v7"/>',
+  gouda: '<path d="M3 16l17-7v8H3z"/><circle cx="9" cy="14.5" r="1"/><circle cx="14.5" cy="13.5" r="1.2"/>',
+  leche: '<path d="M7 4h10l-1.6 16H8.6z"/><path d="M7.5 9h9"/>',
+  lentejas: '<ellipse cx="9" cy="12" rx="3.3" ry="5" transform="rotate(-25 9 12)"/><ellipse cx="15.5" cy="12.5" rx="3.3" ry="5" transform="rotate(20 15.5 12.5)"/>',
+  jamon: '<path d="M4 13.5C4 8 10 5 15.5 6.5S21 13 18.5 16.5 9 20 6 18 4 15 4 13.5z"/><circle cx="15" cy="10.5" r="1.6"/>'
+};
+function ficon(id) { const p = FICO[id]; return p ? '<span style="width:34px;height:34px;border-radius:50%;background:var(--c2);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="var(--lime)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + p + "</svg></span>" : ""; }
 // 1½ en vez de 1.5
 function fq(n) { n = +n || 0; const w = Math.floor(n), h = n - w >= 0.5; return w ? w + (h ? "½" : "") : (h ? "½" : "0"); }
 const FAT_TXT = "alto en grasa";
@@ -1347,7 +1367,7 @@ function protHTML(ds) {
     '<details' + (_protOpen === ds || !chosen.length ? " open" : "") + ' ontoggle="_protOpen=this.open?\'' + ds + '\':null"><summary class="sm" style="cursor:pointer;color:var(--lime);font-weight:600;padding:4px 0 8px">Agregar alimentos ▾</summary>';
   FOODS.forEach(function (f) {
     const c = n[f[0]] || 0;
-    h += '<div class="row sp" style="padding:7px 0;border-top:1px solid var(--line)"><div style="min-width:0"><div style="font-size:14px;font-weight:600">' + f[1] + (f[4] ? ' <span class="sm" style="color:var(--warn);font-weight:500">· ' + FAT_TXT + "</span>" : "") + '</div><div class="sm mu">' + f[2] + " = <b style=\"color:var(--tx)\">" + f[3] + " g</b> de proteína</div></div>" +
+    h += '<div class="row sp" style="padding:7px 0;border-top:1px solid var(--line)"><div class="row" style="gap:10px;min-width:0">' + ficon(f[0]) + '<div style="min-width:0"><div style="font-size:14px;font-weight:600">' + f[1] + (f[4] ? ' <span class="sm" style="color:var(--warn);font-weight:500">· ' + FAT_TXT + "</span>" : "") + '</div><div class="sm mu">' + f[2] + " = <b style=\"color:var(--tx)\">" + f[3] + " g</b> de proteína</div></div></div>" +
       '<div class="row" style="gap:6px;flex-shrink:0"><button class="chip" style="width:34px;padding:7px 0" onclick="setFood(\'' + ds + "','" + f[0] + '\',-1)">−</button>' +
       '<b style="min-width:22px;text-align:center;color:' + (c ? "var(--lime)" : "var(--mu)") + '">' + fq(c) + '</b><button class="chip" style="width:34px;padding:7px 0" onclick="setFood(\'' + ds + "','" + f[0] + '\',0.5)">+½</button><button class="chip" style="width:34px;padding:7px 0;' + (c ? "background:var(--lime);color:var(--limeInk)" : "") + '" onclick="setFood(\'' + ds + "','" + f[0] + '\',1)">+</button></div></div>';
   });
