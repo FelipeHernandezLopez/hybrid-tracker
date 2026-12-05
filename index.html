@@ -1393,6 +1393,15 @@ function runPaces() {
   return { sprint: f(base - 9, base - 4), thr: f(base + 25, base + 31), hyrox: f(base + 50, base + 60), easy: f(base + 120, base + 150), src: "Ritmos calculados con tu 1 km de " + tS(base) + ". Se actualizan solos con cada prueba." };
 }
 // ¿hizo el 1 km en los 6 días anteriores? (semana de pruebas)
+// 6 dic: el 1 km de la semana de pruebas no se hizo (el remo lo dejó reventado) → queda pendiente hasta 9 días después del lunes de esa semana
+function kmOwed(ds) {
+  if (!S.km1) return true;
+  const wi = posOf(ds); if (!wi) return false;
+  for (let w = wi.w; w >= 0 && w >= wi.w - 1; w--) { const x = weekInfo(w); if (!x.deload) continue;
+    const mon = addD(START, w * 7); if (diff(ds, mon) > 9) return false;
+    return !S.tests.some(function (t) { return t.km1 && t.d >= mon; }); }
+  return false;
+}
 function kmDoneSince(ds) { return S.tests.some(function (t) { return t.km1 && t.d < ds && diff(ds, t.d) <= 6; }); }
 // Días de prueba: marca a superar, meta y cuánto subir después de cada serie
 const TGT = { squat: ["Sentadilla", 5, 10], trap: ["Peso muerto", 5, 10], bench: ["Banca", 2.5, 5], ohp: ["Press militar", 2.5, 5], pull: ["Dominada (+kg)", 2.5, 5] };
@@ -1440,13 +1449,13 @@ function testHTML(s, ds) {
   const t = S.tests.find(function (x) { return x.d === ds; }) || {};
   return '<div class="sec">Resultados</div><div class="card"><div class="g2">' + f.map(function (k) {
     const time = k === "row2k" || k === "km1";
-    return '<div class="fld"><div class="lbl">' + TF_LBL[k] + '</div><input class="inp" id="tf-' + k + '" ' + (time ? 'placeholder="' + (k === "km1" ? "3:45" : "7:15") + '"' : 'inputmode="decimal"') + ' value="' + esc(t[k] == null ? "" : t[k]) + '"></div>';
+    return '<div class="fld"><div class="lbl">' + TF_LBL[k] + '</div><input class="inp" autocomplete="off" id="tf-' + k + '" ' + (time ? 'placeholder="' + (k === "km1" ? "3:45" : "7:15") + '"' : 'inputmode="decimal"') + ' value="' + esc(t[k] == null ? "" : t[k]) + '"></div>';
   }).join("") + '</div><button class="btn" onclick="saveTest(\'' + ds + '\')">Guardar resultados</button></div>';
 }
 function pendingKmHTML(s, ds) {
-  if (S.km1 || ds !== todayS() || ds < KM1_FROM || testFields(s).indexOf("km1") >= 0) return "";
+  if (ds !== todayS() || ds < KM1_FROM || testFields(s).indexOf("km1") >= 0 || !kmOwed(ds)) return "";
   return '<div class="sec">Prueba pendiente</div><div class="card"><p class="sm mu" style="margin-bottom:10px">Te falta la prueba de 1 km. Hazla el día que puedas, antes de tu sesión: 10\' de calentamiento y 1 km a tope en la cinta motorizada al 1% (unos 15 min).</p>' +
-    '<div class="fld"><div class="lbl">' + TF_LBL.km1 + '</div><input class="inp" id="pk-km1" placeholder="4:00"></div><button class="btn2" style="width:100%" onclick="savePendingKm(\'' + ds + '\')">Guardar tiempo</button></div>';
+    '<div class="fld"><div class="lbl">' + TF_LBL.km1 + '</div><input class="inp" autocomplete="off" id="pk-km1" placeholder="4:00"></div><button class="btn2" style="width:100%" onclick="savePendingKm(\'' + ds + '\')">Guardar tiempo</button></div>';
 }
 function savePendingKm(ds) {
   const v = ($("pk-km1").value || "").trim();
@@ -1808,6 +1817,8 @@ function cDay(d) {
   const sl = (S.sleeph || []).filter(function (r) { return r[0] === d; })[0];
   if (sl) o.noche = { horas_sueno: cNum(sl[2]), score_sueno: cNum(sl[1]), recarga_nocturna_1a6: cNum(sl[3]), ans: cNum(sl[4]) };
   const pg = protOf(d); if (pg) o.proteina_g = pg;
+  const tt = (S.tests || []).find(function (x) { return x.d === d; });
+  if (tt) { const pr = {}; [["squat", "sentadilla_5RM_kg"], ["trap", "peso_muerto_5RM_kg"], ["bench", "banca_5RM_kg"], ["ohp", "press_militar_5RM_kg"], ["pull", "dominada_lastre_5RM_kg"], ["row2k", "remo_2000m_tiempo"], ["km1", "1km_tiempo"]].forEach(function (p) { if (tt[p[0]] != null && tt[p[0]] !== "") pr[p[1]] = tt[p[0]]; }); if (Object.keys(pr).length) o.pruebas_hechas = pr; }
   return o;
 }
 function coachCtx(ds, kind) {
@@ -1825,6 +1836,7 @@ function coachCtx(ds, kind) {
     if (wi) { const wp = weekPlan(wi.w); o.semana_actual = { claves: wp.order.map(function (k) { return KEY_NAME[k]; }), hechas: wp.doneKeys.map(function (k) { return KEY_NAME[k]; }), extras: wp.extras, horas: Math.round(wp.mins / 6) / 10 }; }
     if (kind !== "week") { const t = sessionFor(addD(ds, 1)); if (t) o.manana = t.t; }
     o.notas_de_la_app = coachDay(ds);
+    o.importante = "Felipe no puede contestarte: no le hagas preguntas. Los resultados de las pruebas están en dias[].pruebas_hechas; si una prueba del plan no aparece ahí, es que no la hizo.";
   } catch (e) { o.error_armando = String(e); }
   return JSON.stringify(o);
 }
@@ -2048,6 +2060,7 @@ function renderProg() {
   else {
     // 14 oct: el 5RM de press militar del 12 oct quedó escrito 60 kg; el real es 42,5 kg
     if (!S.fixPull1) { const t = S.tests.find(function (x) { return x.d === "2026-10-12"; }); if (t && +t.pull === 20) { t.pull = 10; touch(); S.dirty = true; } S.fixPull1 = true; save(); }
+    if (!S.fixKm1205) { const t = S.tests.find(function (x) { return x.d === "2026-12-05"; }); if (t && t.km1 === "4:09") { delete t.km1; S.km1 = (S.tests.filter(function (x) { return x.km1; }).pop() || {}).km1 || ""; touch(); S.dirty = true; } S.fixKm1205 = true; save(); }
     if (!S.fixOhp1) { const t = S.tests.find(function (x) { return x.d === "2026-10-12"; }); if (t && +t.ohp === 60) { t.ohp = 42.5; if (+S.lifts.ohp === 60) S.lifts.ohp = 42.5; touch(); S.dirty = true; } S.fixOhp1 = true; save(); }
     render(); keepConn(); refresh(false); if (connParts() && (S.pushed !== planHash() || S.dirty)) schedPush();
   }
