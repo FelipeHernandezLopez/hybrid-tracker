@@ -1806,6 +1806,7 @@ function cDay(d) {
   const o = { fecha: d, dia: DF[dow(d)] }, s = sessionFor(d);
   if (s) { o.plan = s.t + (s.sub ? " · " + s.sub : "");
     if (s.str && s.str.length) o.plan_ejercicios = s.str.map(function (e) { return (EX[e.ex] ? EX[e.ex].n : e.ex) + " " + (e.sr || "") + (e.kg != null && e.kg !== "" ? " @ " + e.kg + " " + (e.unit || "kg") : ""); });
+    if (s.str && s.str.length) { const nb = s.str.filter(function (e) { return !KG_EX[e.ex] && e.kg === undefined && !subOf(d, e.ex); }).map(function (e) { return EX[e.ex] ? EX[e.ex].n : e.ex; }); if (nb.length) o.ejercicios_sin_casilla = nb; }
     if (s.wod) o.plan_wod = s.wod.f + ": " + (s.wod.it || []).join(" / "); }
   const L = S.logs[d] || {}, hecho = [];
   Object.keys(L).forEach(function (k) { const l = L[k]; if (!l || k === "prot") return;
@@ -1836,7 +1837,7 @@ function coachCtx(ds, kind) {
     if (wi) { const wp = weekPlan(wi.w); o.semana_actual = { claves: wp.order.map(function (k) { return KEY_NAME[k]; }), hechas: wp.doneKeys.map(function (k) { return KEY_NAME[k]; }), extras: wp.extras, horas: Math.round(wp.mins / 6) / 10 }; }
     if (kind !== "week") { const t = sessionFor(addD(ds, 1)); if (t) o.manana = t.t; }
     o.notas_de_la_app = coachDay(ds);
-    o.importante = "Felipe no puede contestarte: no le hagas preguntas. Los resultados de las pruebas están en dias[].pruebas_hechas; si una prueba del plan no aparece ahí, es que no la hizo.";
+    o.importante = "Felipe no puede contestarte: no le hagas preguntas. Los resultados de las pruebas están en dias[].pruebas_hechas; si una prueba del plan no aparece ahí, es que no la hizo. Los ejercicios de dias[].ejercicios_sin_casilla no tienen dónde anotarse en la app: nunca aparecen en el registro. Si ese día hay entreno en polar, dalos por hechos. Que un ejercicio no tenga peso anotado tampoco significa que no lo hizo ni que lo cambió: anotar es opcional. No digas que se saltó o cambió un ejercicio solo porque no está en el registro.";
   } catch (e) { o.error_armando = String(e); }
   return JSON.stringify(o);
 }
