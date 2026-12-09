@@ -501,21 +501,27 @@ function keySession(k, wi, ds) {
   else if (k === "TM") s = special("test_motor", ds, wi);
   else if (k === "A") {
     const ph1 = wi.ph === 1;
-    s = { type: "gym", t: "Fuerza inferior", sub: "+ rodilla + WOD · 60 min", warm: "inf", cool: "cool", wi: wi, nut: "train", kneeCircuit: true,
-      str: [main("boxsq", "squat", wi), main("trap", "trap", wi, 1, -1),
-        sup(ph1 ? acc("rlunge", light ? "2×8/pierna" : "3×8/pierna", "Mancuernas pesadas, 2 reps en reserva") : acc("sblunge", light ? "2×10/pierna" : "3×10/pierna", "Caminando con sandbag de 20 kg"), "A1"),
-        sup(ph1 ? acc("legcurl", light ? "2×10" : "3×8-10", "Bajada en 3 s · nórdico con banda de vez en cuando") : acc("fitcurl", light ? "2×10" : "3×10", "Bajada en 3 s · con una pierna cuando sea fácil"), "A2")],
-      knee: [acc("spanish", "45 s", "Pesada: banda gruesa y bien atrás"), acc("stepdown", "8/pierna", "Bajada en 3-4 s"),
-        acc("tke", "15", "Pausa de 2 s arriba"), acc("tibialis", "15", ""), acc("calf", "12", ph1 ? "Pesado, pausa arriba" : "Pesado")],
+    // 9 dic: sesión de ~70 min sin quitar los 3' de descanso. Lo de rodilla que cansa el cuádriceps va en el
+    // calentamiento (isométrica, TKE) o después del peso muerto (step-down); en los descansos solo tibial y gemelo.
+    s = { type: "gym", t: "Fuerza inferior", sub: "Rodilla en calentamiento y descansos + WOD · ~70 min", warm: "inf", cool: "cool", wi: wi, nut: "train", kneeBefore: true,
+      strNote: "3' de descanso: haz ahí lo marcado «Descanso» · A1-A3 seguidos",
+      str: [main("boxsq", "squat", wi), sup(acc("tibialis", "15", "En cada descanso de la sentadilla · no cansa las piernas"), "Descanso"),
+        main("trap", "trap", wi, 1, -1), sup(acc("calf", "12", "En cada descanso del peso muerto · " + (ph1 ? "pesado, pausa arriba" : "pesado")), "Descanso"),
+        sup(ph1 ? acc("rlunge", "2×8/pierna", "Mancuernas pesadas, 2 reps en reserva") : acc("sblunge", "2×10/pierna", "Caminando con sandbag de 20 kg"), "A1"),
+        sup(ph1 ? acc("legcurl", "2×8-10", "Bajada en 3 s · nórdico con banda de vez en cuando") : acc("fitcurl", "2×10", "Bajada en 3 s · con una pierna cuando sea fácil"), "A2"),
+        sup(acc("stepdown", "2×8/pierna", "Bajada en 3-4 s"), "A3")],
+      knee: [acc("spanish", "2×45 s", "Moderada, antes de la sentadilla: prepara el tendón, no lo cansa"), acc("tke", "2×15", "Pausa de 2 s arriba")],
       wod: withNote(light ? capWod(W_MON[rot], 12) : applyLevel(capWod(W_MON[rot], 12), ds), lightNote) };
   } else if (k === "B") {
-    s = { type: "gym", t: "Fuerza superior", sub: "+ WOD · 60 min", warm: "sup", cool: "cool", wi: wi, nut: "train",
-      str: [main("bench", "bench", wi), sup(main("pullup", "pull", wi), "A1"),
-        sup(main("ohp", "ohp", wi, wi.ph === 2 ? 0.85 : 0.9, -1), "A2"),
-        sup(wi.ph === 1 ? acc("row", light ? "2×10" : "3×10", "2 reps en reserva") : acc("dbrow", light ? "2×10" : "3×10", "Por lado · 2 reps en reserva"), "B1"),
-        sup(acc("dips", light ? "2×máx" : "3×máx", "Lastra si pasas de 12"), "B2"),
-        acc(wi.ph === 1 ? "revfly" : "dbfly", "2×15", "Ligero, pausa atrás · si no sacas las 15, baja el peso · descansa 60 s entre series"),
-        acc("latraise", "2×15", "Lento · descansa 60 s · si falta tiempo, quita esta primero")],
+    // 9 dic: banca y dominadas alternadas (90-120 s entre una y otra: cada una descansa ~4'), accesorios a 2 series → ~65 min
+    s = { type: "gym", t: "Fuerza superior", sub: "+ WOD · ~65 min", warm: "sup", cool: "cool", wi: wi, nut: "train",
+      strNote: "Banca y dominada alternadas, 90-120 s entre cada una · B y C seguidos",
+      str: [sup(main("bench", "bench", wi), "A1"), sup(main("pullup", "pull", wi), "A2"),
+        sup(main("ohp", "ohp", wi, wi.ph === 2 ? 0.85 : 0.9, -1), "B1"),
+        sup(wi.ph === 1 ? acc("row", "2×10", "2 reps en reserva") : acc("dbrow", "2×10", "Por lado · 2 reps en reserva"), "B2"),
+        sup(acc("dips", "2×máx", "Lastra si pasas de 12"), "C1"),
+        sup(acc(wi.ph === 1 ? "revfly" : "dbfly", "2×15", "Ligero, pausa atrás · si no sacas las 15, baja el peso"), "C2"),
+        sup(acc("latraise", "2×15", "Lento · si falta tiempo, quita esta primero"), "C3")],
       wod: withNote(light ? capWod(W_TUE[rot], 12) : applyLevel(capWod(W_TUE[rot], 12), ds), lightNote) };
   } else if (k === "M") {
     s = { type: "engine", t: "Motor", sub: "Intervalos + movilidad larga · 60 min", warm: "eng", cool: "long", wi: wi, nut: "train", str: [],
@@ -529,7 +535,7 @@ function keySession(k, wi, ds) {
       knee: (wi.deload || wi.taper) ? [] : [acc("backdrag", "3×20 m", "Pesado, pasos cortos")], kneeAfter: true };
   } else {
     const fs = wi.ph === 1 ? main("frontsq", "squat", wi, 0.8, -1) : main("pushpress", "ohp", wi, 1.15, -1);
-    s = { type: "gym", t: "Full body", sub: "Estilo Hyrox · 60 min · o tu clase de CrossFit", info: ["¿Vas a una clase de CrossFit? Cuenta como esta sesión (una por semana). Si sientes la rodilla, cambia los saltos por step-ups o remo."], warm: "full", cool: "cool", wi: wi, nut: "train",
+    s = { type: "gym", t: "Full body", sub: "Estilo Hyrox · ~60 min · o tu clase de CrossFit", info: ["¿Vas a una clase de CrossFit? Cuenta como esta sesión (una por semana). Si sientes la rodilla, cambia los saltos por step-ups o remo."], warm: "full", cool: "cool", wi: wi, nut: "train",
       str: [acc("hpc", wi.ph === 1 ? "5×3" : "5×2", "Técnica: rápido, RPE 7 (empieza en ~60 kg)"), fs],
       wod: withNote(light ? capWod(W_THU[rot], 15) : applyLevel(capWod(W_THU[rot], 15), ds), lightNote),
       knee: [acc("backdrag", light ? "2×20 m" : "4×20 m", "Pesado, pasos cortos")], kneeAfter: true };
@@ -921,12 +927,13 @@ function renderHoy() {
   if (s.why) h += '<div class="knee" style="margin:0 0 12px">' + esc(s.why) + "</div>";
   if (weekOfDay(ds) && ds >= todayS() && !MOVED[ds]) h += '<button class="btn2" style="width:100%;margin-bottom:12px" onclick="choosePick(\'' + ds + '\')">Prefiero otra sesión hoy</button>';
   if (s.warm) h += mobHTML(s.warm);
+  const kneeH = s.knee && s.knee.length ? '<div class="sec">Rodilla<span class="mu" style="font-family:Manrope;letter-spacing:0;text-transform:none;font-size:11px">' + (s.kneeAfter ? "Para cerrar" : s.kneeBefore ? "En el calentamiento · 4 min, antes de la sentadilla" : "10 min") + "</span></div>" + s.knee.map(exHTML).join("") : "";
+  if (s.kneeBefore) h += kneeH;
   if (s.str && s.str.length) {
-    h += '<div class="sec">Fuerza<span class="mu" style="font-family:Manrope;letter-spacing:0;text-transform:none;font-size:11px">' + (s.str.some(function (e) { return e.ss; }) ? "Principal: 2\' de descanso · A1→A2 sin parar, 90 s tras el par" : "Descanso 2-3\' en básicos") + "</span></div>";
+    h += '<div class="sec">Fuerza<span class="mu" style="font-family:Manrope;letter-spacing:0;text-transform:none;font-size:11px">' + (s.strNote ? s.strNote : s.str.some(function (e) { return e.ss; }) ? "Principal: 2\' de descanso · A1→A2 sin parar, 90 s tras el par" : "Descanso 2-3\' en básicos") + "</span></div>";
     s.str.forEach(function (e) { h += exHTML(e); });
   }
-  const kneeH = s.knee && s.knee.length ? '<div class="sec">Rodilla<span class="mu" style="font-family:Manrope;letter-spacing:0;text-transform:none;font-size:11px">' + (s.kneeAfter ? "Para cerrar" : s.kneeCircuit ? "Circuito · 2 vueltas · 8 min" : "10 min") + "</span></div>" + s.knee.map(exHTML).join("") : "";
-  if (!s.kneeAfter) h += kneeH;
+  if (!s.kneeAfter && !s.kneeBefore) h += kneeH;
   if (s.wod) h += wodHTML(s.wod, s.type === "engine" ? "Motor" : s.type === "test" ? "Final" : "WOD");
   if (s.kneeAfter) h += kneeH;
   if (s.info) h += '<div class="list">' + s.info.map(function (x) { return '<div class="li"><span>' + esc(x) + "</span></div>"; }).join("") + "</div>";
