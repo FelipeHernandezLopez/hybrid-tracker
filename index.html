@@ -878,7 +878,14 @@ function show(t) {
   ["hoy", "plan", "prog", "tec", "aj"].forEach(function (x) { $("p-" + x).classList.toggle("on", x === t); $("n-" + x).classList.toggle("on", x === t); });
   render();
 }
+// 9 dic: si estás escribiendo (peso, reps, resultado), la app no se repinta encima de ti:
+// espera a que salgas del campo. Antes, el guardado automático borraba lo que escribías a los 2-3 s.
+let _renderLater = false;
+function typing() { const a = document.activeElement; return !!(a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && a.closest("main")); }
+document.addEventListener("focusout", function () { if (!_renderLater) return; setTimeout(function () { if (_renderLater && !typing()) { _renderLater = false; render(); } }, 0); });
 function render() {
+  if (typing()) { _renderLater = true; updHeader(); return; }
+  _renderLater = false;
   _wk = {};
   updHeader();
   if (tab === "hoy") renderHoy(); else if (tab === "plan") renderPlan(); else if (tab === "prog") renderProg(); else if (tab === "tec") renderTec(); else renderAj();
@@ -1434,7 +1441,7 @@ function tj(k, inc) {
   if (!inc) { el.textContent = "Esa es tu marca de hoy: " + cur + " kg. Anótala en Resultados."; return; }
   _tj[k] = cur + inc; el.textContent = "Siguiente serie de 5: " + _tj[k] + " kg. Descansa 3 min."; renderHoyKeep();
 }
-function renderHoyKeep() { const y = $("p-hoy").scrollTop; renderHoy(); $("p-hoy").scrollTop = y; Object.keys(_tj).forEach(function (k) { const el = document.getElementById("tjm-" + k); if (el && !el.textContent) el.textContent = "Siguiente serie de 5: " + _tj[k] + " kg. Descansa 3 min."; }); }
+function renderHoyKeep() { if (typing()) { _renderLater = true; return; } const y = $("p-hoy").scrollTop; renderHoy(); $("p-hoy").scrollTop = y; Object.keys(_tj).forEach(function (k) { const el = document.getElementById("tjm-" + k); if (el && !el.textContent) el.textContent = "Siguiente serie de 5: " + _tj[k] + " kg. Descansa 3 min."; }); }
 function testFields(s) {
   if (!s || !s.test) return [];
   if (s.test === "test_inf") return ["squat", "trap"];
