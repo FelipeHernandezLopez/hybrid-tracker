@@ -188,7 +188,8 @@ const MOVED = { "2026-10-12": "test_sup",       // fin de semana con la familia:
   "2026-11-03": "run_pre" };                      // semana de pruebas: el 1 km el martes, en la cinta motorizada
 // Días que Felipe ya decidió (la app los sugiere así; él puede cambiarlos)
 const PLAN_PICK = { "2026-11-04": "H",            // clase de CrossFit = la sesión suave de Hyrox / Full
-  "2026-11-05": "TS" };                           // prueba de torso el jueves (motor: sábado o domingo)
+  "2026-11-05": "TS",                             // prueba de torso el jueves (motor: sábado o domingo)
+  "2026-12-25": "M" };                            // 25 dic sin fútbol: el motor de la semana antes del viaje                           // prueba de torso el jueves (motor: sábado o domingo)
 // Vacaciones en Austria (snowboard): esos días no hay sesiones clave ni cuentan como saltados.
 // La semana de pruebas de la fase 2 caía justo en el viaje: pasa a la semana siguiente (4 ene).
 const AWAY = { from: "2026-12-26", to: "2027-01-01", t: "Vacaciones · snowboard" };
@@ -262,7 +263,7 @@ const EX = {
   revfly:  { n: "Pájaros en máquina (pec deck inverso)", g: "Accesorio", c: ["Sentado mirando a la máquina, pecho contra el respaldo, agarre neutro.", "Abre los brazos hacia atrás con los codos casi estirados, juntando los omóplatos.", "Pausa 1 s atrás y vuelve lento en 2-3 s.", "Sin máquina: pájaros con mancuernas, inclinado sobre un banco a 30-45°."], k: "Trabaja el hombro de atrás y la espalda alta, igual que el face pull: equilibra todo el press y protege el hombro." },
   dbrow:   { n: "Remo con mancuerna a una mano", g: "Accesorio", kg: true, c: ["Una rodilla y una mano en el banco, espalda plana, la otra mano con la mancuerna.", "Tira el codo hacia la cadera, no hacia el techo, apretando la espalda.", "Baja lento hasta estirar el brazo sin girar el tronco."] },
   fitcurl: { n: "Curl femoral con fitball", g: "Accesorio", c: ["Acostado boca arriba, talones sobre el fitball, cadera arriba.", "Dobla las rodillas llevando el balón hacia los glúteos sin dejar caer la cadera.", "Estira en 3 segundos. Si es fácil, hazlo con una pierna."], k: "Isquios fuertes estabilizan la rodilla." },
-  dbfly:   { n: "Pájaros con mancuernas (banco inclinado)", g: "Accesorio", kg: true, c: ["Pecho sobre un banco a 30-45°, mancuernas ligeras colgando.", "Abre los brazos con los codos casi estirados juntando los omóplatos.", "Pausa 1 s arriba y baja en 2-3 s."], k: "Hombro de atrás y espalda alta, como los pájaros en máquina." },
+  dbfly:   { n: "Pájaros con mancuernas (de pie, inclinado)", g: "Accesorio", kg: true, c: ["Sin banco inclinado: de pie, rodillas un poco dobladas, tronco inclinado casi paralelo al suelo y espalda recta.", "Mancuernas ligeras colgando bajo el pecho. Abre los brazos con los codos casi estirados juntando los omóplatos.", "Pausa 1 s arriba y baja en 2-3 s. Si te molesta la espalda baja: tumbado boca abajo en el banco plano."], k: "Hombro de atrás y espalda alta: equilibra todo el press. Solo necesitas 2 mancuernas ligeras." },
   latraise:{ n: "Elevaciones laterales", g: "Accesorio", c: ["Mancuernas ligeras, codo levemente flexionado.", "Sube hasta la altura del hombro guiando con el codo.", "Baja en 3 segundos sin balanceo."] },
   hpc:     { n: "Hang power clean", g: "Potencia", c: ["Barra a mitad del muslo, espalda neutra, hombros por delante.", "Salta: extiende cadera, rodillas y tobillos de golpe.", "Encoge los hombros y mete los codos rápido para recibir en media sentadilla.", "Rápido y técnico, no pesado y lento."] },
   pushpress:{ n: "Push press", g: "Potencia", c: ["Barra en el rack frontal.", "Pequeño dip de rodillas con el torso vertical.", "Extiende las piernas y usa ese impulso para empujar la barra arriba.", "Bloquea arriba y baja amortiguando con las piernas."] },
@@ -1007,7 +1008,7 @@ const SUBS = {
   burpee: ["Sprawl (sin push-up)", "Saltos al cajón"], pullup: ["Jalón al pecho", "Remo invertido en barra"], goblet: ["Sentadilla con mancuernas", "Prensa"],
   dbpp: ["Push press con barra"], ttb: ["Elevación de rodillas colgado", "Hollow rocks"], situp: ["Hollow rocks", "Crunch en polea"], hollow: ["Dead bug"],
   sbclean: ["Clean con mancuerna o KB"], dbsnatch: ["Swing a una mano"], dips: ["Fondos en banco", "Press cerrado con mancuernas"],
-  legcurl: ["Curl femoral con fitball", "Nórdico con banda"], revfly: ["Pájaros con mancuernas en banco inclinado", "Aperturas con banda"],
+  legcurl: ["Curl femoral con fitball", "Nórdico con banda"], dbfly: ["Pájaros tumbado boca abajo en banco plano", "Y-T con mancuernas boca abajo en banco plano"], revfly: ["Pájaros con mancuernas en banco inclinado", "Aperturas con banda"],
   latraise: ["Elevación lateral en polea"], row: ["Remo con mancuerna a una mano", "Remo en polea sentado"], rlunge: ["Sentadilla búlgara", "Subida al cajón"],
   calf: ["Gemelos en máquina o en la prensa"], frontsq: ["Goblet squat"], hpc: ["Clean con mancuernas"], backdrag: ["Cinta curva caminando hacia atrás", "Step-down lento"]
 };
