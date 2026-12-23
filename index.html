@@ -219,7 +219,7 @@ const STUDY = [
 ];
 
 const DEF = {
-  race: "2027-03-21", bw: 86,
+  race: "2027-04-11", bw: 86,
   lifts: { squat: 100, trap: 120, bench: 90, ohp: 55, pull: 10 },
   liftsWeek: 0, row2k: "", km1: "", tested: false,
   study: {}, tests: [], body: [], acts: {}, lastSync: 0,
@@ -1544,7 +1544,7 @@ const GOALS = [
   { n: "Peso muerto · máximo", u: "kg", from: 103, to: 140, cur: function () { return S.lifts.trap ? Math.round(S.lifts.trap / 0.87) : null; } }
 ];
 function goalsHTML() {
-  return '<div class="card" style="padding:12px 14px"><div class="row sp"><b>Mis metas</b><span class="sm mu">para marzo</span></div>' + GOALS.map(function (g) {
+  return '<div class="card" style="padding:12px 14px"><div class="row sp"><b>Mis metas</b><span class="sm mu">para abril</span></div>' + GOALS.map(function (g) {
     const c = g.cur(), v = c == null ? g.from : c;
     const pct = Math.max(0, Math.min(100, Math.round((v - g.from) / (g.to - g.from) * 100)));
     const left = Math.abs(g.to - v), ok = g.to < g.from ? v <= g.to : v >= g.to;
@@ -2085,6 +2085,8 @@ function renderProg() {
     // 14 oct: el 5RM de press militar del 12 oct quedó escrito 60 kg; el real es 42,5 kg
     if (!S.fixPull1) { const t = S.tests.find(function (x) { return x.d === "2026-10-12"; }); if (t && +t.pull === 20) { t.pull = 10; touch(); S.dirty = true; } S.fixPull1 = true; save(); }
     if (!S.fixKm1205) { const t = S.tests.find(function (x) { return x.d === "2026-12-05"; }); if (t && t.km1 === "4:09") { delete t.km1; S.km1 = (S.tests.filter(function (x) { return x.km1; }).pop() || {}).km1 || ""; touch(); S.dirty = true; } S.fixKm1205 = true; save(); }
+    // 23 dic: el Hyrox pasa a Varsovia en dobles con Ernesto, 11 abr 2027 (antes 21 mar)
+    if (!S.fixRace1) { if (S.race === "2027-03-21") { S.race = "2027-04-11"; touch(); S.dirty = true; } S.fixRace1 = true; save(); }
     if (!S.fixOhp1) { const t = S.tests.find(function (x) { return x.d === "2026-10-12"; }); if (t && +t.ohp === 60) { t.ohp = 42.5; if (+S.lifts.ohp === 60) S.lifts.ohp = 42.5; touch(); S.dirty = true; } S.fixOhp1 = true; save(); }
     render(); keepConn(); refresh(false); if (connParts() && (S.pushed !== planHash() || S.dirty)) schedPush();
   }
