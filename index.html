@@ -185,7 +185,8 @@ const PRE = {                           // semana 0 · pruebas
 const STRAVA_ID = "246619";
 // Pruebas de la semana 0 que se hicieron tarde: ese día es la prueba y no gasta una sesión clave
 const MOVED = { "2026-10-12": "test_sup",       // fin de semana con la familia: superior + remo 2k el lunes
-  "2026-11-03": "run_pre" };                      // semana de pruebas: el 1 km el martes, en la cinta motorizada
+  "2026-11-03": "run_pre",                       // semana de pruebas: el 1 km el martes, en la cinta motorizada
+  "2026-12-26": "suave_viaje" };                  // sábado de salida a Austria: sesión suave por la mañana
 // Días que Felipe ya decidió (la app los sugiere así; él puede cambiarlos)
 const PLAN_PICK = { "2026-11-04": "H",            // clase de CrossFit = la sesión suave de Hyrox / Full
   "2026-11-05": "TS",                             // prueba de torso el jueves (motor: sábado o domingo)
@@ -597,7 +598,7 @@ function weekPlan(w) {
       else if (tight && pending.length > 1) sug.why = "Quedan " + pending.length + " sesiones clave y " + slots + " días: prioridad a lo más importante.";
     }
     if (MOVED[ds] || isAway(ds)) {
-      const session = isAway(ds) ? special("nieve", ds, wi) : special(MOVED[ds], ds, MOVED[ds] === "run_pre" ? wi : null);
+      const session = MOVED[ds] ? special(MOVED[ds], ds, MOVED[ds] === "run_pre" || MOVED[ds] === "suave_viaje" ? wi : null) : special("nieve", ds, wi);
       const assigned = acts.map(function (a) { mins += +a.min || 0; extras++; return { a: a, k: null }; });
       streak = acts.length || ds >= t ? streak + 1 : 0;
       days.push({ ds: ds, session: session, assigned: assigned, did: [], sug: sug });
@@ -680,6 +681,13 @@ function special(kind, ds, wi) {
   if (kind === "run_pre") return { type: "run", t: "Test 1 km + suave", sub: "45 min", wi: wi, nut: "high", test: "run_pre", info: ["Cinta motorizada al 1% de inclinación (siempre la misma para poder comparar). En el reloj: Treadmill running.", "Calentamiento 10': 6' a 9-10 km/h, 2' a 11-12 km/h, 3 aceleraciones de 20 s a 15-16 km/h con 40 s caminando, 2' caminando.", "Prueba: 0-200 m a 15 km/h. Cada 200 m, si vas bien, sube 0,5 km/h (15,5 · 16 · 16,5). Últimos 200 m: lo que te quede. Si un tramo ya es tu límite, no subas más.", "Tu tiempo es el de la cinta al llegar a 1,00 km. Para bajarte: pies a los bordes y agárrate de las barras.", "Enfría 5' caminando o trotando suave y apunta el tiempo abajo."] };
   if (kind === "test_motor") { const k1 = kmDoneSince(ds); return { type: "test", t: "Prueba de motor", sub: k1 ? "Remo 2k · 35 min" : "Remo 2k + 1 km · 50 min", wi: wi, nut: "train", test: kind, warm: "eng", cool: "long", str: [],
     wod: k1 ? { f: "Prueba", it: ["2.000 m de remo a tope · damper 5-6"], m: ["rower"], note: "El 1 km ya lo hiciste esta semana. Apunta el tiempo del remo abajo." } : { f: "Pruebas", it: ["2.000 m de remo a tope · damper 5-6", "15' suave: caminar y movilidad", "1 km a tope en cinta motorizada al 1%"], m: ["rower", "tread"], note: "Apunta los dos tiempos abajo." } }; }
+  if (kind === "suave_viaje") return { type: "rest", t: "Suave antes del viaje", sub: "Z2 + core + rodilla · 50-60 min", wi: wi, nut: "train", cool: "long", info: [
+    "Objetivo: llegar fresco al snowboard. Nada pesado de pierna, nada a tope.",
+    "30-40' en zona 2 (bici, remo o ski): puedes hablar en frases completas.",
+    "Rodilla: sentadilla española 2×45 s · TKE 2×15 (pausa 2 s) · step-down lento 2×8/pierna.",
+    "Core, 2 vueltas: plancha 40 s · plancha lateral 30 s/lado · pallof press o dead bug 10/lado.",
+    "Termina con 10' de movilidad: cuádriceps, cadera, gemelos y espalda.",
+    "Si dormiste muy poco por la celebración: solo los 30' de zona 2 y la movilidad."] };
   if (kind === "nieve") return { type: "rest", t: AWAY.t, sub: "Austria · esto también es entrenamiento", wi: wi, nut: "high", info: [
     "Antes de subir, 8-10 min en el hotel: 20 sentadillas, 10 zancadas por pierna, círculos de rodilla y cadera, 10 rotaciones de tronco.",
     "Graba cada día en el reloj como Snowboarding: llega solo a tu hoja como actividad extra.",
