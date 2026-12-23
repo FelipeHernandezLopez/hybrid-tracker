@@ -836,6 +836,8 @@ function logRows() {
   Object.keys(S.logs).forEach(function (ds) { Object.keys(S.logs[ds]).forEach(function (ex) { const l = S.logs[ds][ex];
     if (ex === "subs" || ex === "wodSubs") return;
     if (ex === "prot") { if (l && l.kg !== undefined && l.kg !== "") out.push({ d: ds, ses: "", ex: "Proteína del día (g)", id: "prot", kg: +l.kg || 0, top: false }); return; }
+    const mk = MAC_K.filter(function (m) { return m[0] === ex; })[0];
+    if (mk) { if (l && +l.kg > 0) out.push({ d: ds, ses: "", ex: mk[3], id: ex, kg: +l.kg, top: false }); return; }
     if (ex === "vit") { if (l && l.top) out.push({ d: ds, ses: "", ex: "Vitaminas", id: "vit", kg: "", top: true }); return; }
     if (ex === "wod") { const wsb = S.logs[ds].wodSubs || {}; if (l && l.res) out.push({ d: ds, ses: (sessionFor(ds) || {}).t || "", ex: "WOD " + (l.f || "") + (l.res === "no" ? " · no hecho" : " · resultado " + l.res) + (Object.keys(wsb).length ? " · cambios: " + Object.keys(wsb).map(function (k) { return (EX[k] ? EX[k].n : k) + " → " + wsb[k]; }).join(", ") : ""), id: "wod", kg: "", top: false }); return; }
     const base = ex.replace(/_alt$/, ""), nm = ex !== base ? (subOf(ds, base) || "Alternativa") + " (en vez de " + (EX[base] ? EX[base].n : base) + ")" : EX[ex] ? EX[ex].n : ex;
@@ -949,7 +951,7 @@ function renderHoy() {
   s.ds = ds;
   h += targetsHTML(s, ds) + testHTML(s, ds) + pendingKmHTML(s, ds);
   if (s.cool) h += mobHTML(s.cool);
-  h += bodyHTML(ds) + nutHTML(s.nut) + protHTML(ds) + studyHTML(ds);
+  h += bodyHTML(ds) + nutHTML(s.nut) + macHTML(ds, s.nut) + protHTML(ds) + studyHTML(ds);
   $("p-hoy").innerHTML = h;
 }
 function weekOfDay(ds) { const wi = posOf(ds); return wi && !wi.taper && diff(ds, S.race) <= -7 && !PRE[ds] ? weekPlan(wi.w) : null; }
@@ -1322,15 +1324,35 @@ function nutHTML(k) {
 }
 // Proteína: lista de alimentos con porción y gramos de proteína; tocas + / − y ves lo que marcaste.
 // Se guarda en la hoja (Registro) como "Proteína del día".
-const FOODS = [
-  ["huevo", "Huevo", "1 huevo", 6, 0], ["pollo", "Pechuga de pollo", "100 g cocida", 31, 0], ["atun", "Atún en lata", "1 lata escurrida (~120 g)", 26, 0],
-  ["res", "Carne de res magra", "100 g cocida", 27, 0], ["cerdo", "Carne molida de cerdo", "100 g cocida", 25, 1], ["pavo", "Carne molida de pavo", "100 g cocida", 27, 0], ["muslo", "Muslo de pollo sin piel", "1 muslo mediano (~80 g de carne)", 20, 0], ["pescado", "Pescado o salmón", "150 g", 30, 0],
-  ["whey", "Proteína en polvo", "1 scoop (30 g)", 24, 0], ["griego", "Yogur griego", "1 vaso (150 g)", 15, 0], ["cottage", "Cottage cheese", "½ envase (100 g)", 11, 0],
-  ["tofu", "Tofu firme", "100 g", 13, 0], ["gouda", "Queso gouda", "2 lonchas (30 g)", 8, 1], ["leche", "Leche", "1 vaso (250 ml)", 8, 0], ["lentejas", "Frijoles o lentejas", "1 plato hondo con caldo (≈ 1 taza de granos)", 15, 0],
-  ["jamon", "Jamón o fiambre (serrano, york, pavo)", "50 g · 3-4 lonchas", 12, 0]
+const FOODS = [   // [id, nombre, porción, proteína g, alto en grasa, kcal, grasa g] · 23 dic: kcal y grasa por porción + snacks magros
+  ["huevo", "Huevo", "1 huevo", 6, 0, 72, 5], ["claras", "Claras de huevo (cartón)", "200 ml", 22, 0, 100, 0],
+  ["pollo", "Pechuga de pollo", "100 g cocida", 31, 0, 165, 4], ["pechpavo", "Pechuga de pavo", "100 g cocida", 30, 0, 150, 2],
+  ["atun", "Atún en lata al natural", "1 lata escurrida (~120 g)", 26, 0, 120, 1], ["camaron", "Camarones o gambas", "150 g", 30, 0, 150, 2],
+  ["pescado", "Pescado blanco (merluza, bacalao, tilapia)", "150 g", 30, 0, 160, 2], ["salmon", "Salmón", "150 g", 30, 1, 310, 19],
+  ["res", "Carne de res magra", "100 g cocida", 27, 0, 180, 8], ["pavo", "Carne molida de pavo", "100 g cocida", 27, 0, 190, 9],
+  ["muslo", "Muslo de pollo sin piel", "1 muslo mediano (~80 g de carne)", 20, 0, 140, 7], ["cerdo", "Carne molida de cerdo", "100 g cocida", 25, 1, 290, 20],
+  ["whey", "Proteína en polvo", "1 scoop (30 g)", 24, 0, 120, 2], ["batido", "Batido: whey + leche descremada", "1 scoop + 300 ml", 34, 0, 225, 3],
+  ["turo", "Túró sovány (requesón bajo en grasa)", "½ paquete (125 g)", 22, 0, 110, 1], ["griego", "Yogur griego 0 % o skyr", "1 vaso (150 g)", 15, 0, 90, 0],
+  ["pudin", "Pudin o yogur High Protein (Milbona, Ehrmann)", "1 envase (200 g)", 20, 0, 150, 3], ["cottage", "Cottage cheese", "½ envase (100 g)", 11, 0, 98, 4],
+  ["kefir", "Kéfir o leche descremada", "1 vaso (250 ml)", 8, 0, 90, 1], ["leche", "Leche entera o semi", "1 vaso (250 ml)", 8, 0, 130, 5],
+  ["jamon", "Jamón o fiambre de pavo (york, pulykasonka)", "50 g · 3-4 lonchas", 12, 0, 70, 3], ["jerky", "Cecina o beef jerky", "50 g", 16, 0, 140, 3],
+  ["barra", "Barrita de proteína", "1 barra (~55 g) · mira la etiqueta", 20, 0, 200, 7], ["edamame", "Edamame", "100 g", 11, 0, 120, 5],
+  ["tofu", "Tofu firme", "100 g", 13, 0, 130, 7], ["lentejas", "Frijoles o lentejas", "1 plato hondo con caldo (≈ 1 taza de granos)", 15, 0, 230, 1],
+  ["gouda", "Queso gouda", "2 lonchas (30 g)", 8, 1, 110, 9]
 ];
 // dibujos de línea en el ámbar de la app (1 dic): uno por alimento
 const FICO = {
+  claras: '<path d="M7 7l2-3h6l2 3v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"/><path d="M7 7h10"/><ellipse cx="12" cy="13.5" rx="2.6" ry="3.2"/>',
+  pechpavo: '<path d="M6 16c-2-3 0-8 5-9s8 2 8 5-3 6-7 6-5-1-6-2z"/><path d="M9 12q3-1 6 1"/>',
+  camaron: '<path d="M18 6a7 7 0 1 1-10 9"/><path d="M8 15l-3 3 3 0 0 3M18 6l2-2M18 6l3 0"/><path d="M12 8l2 3M10 10l3 2"/>',
+  salmon: '<path d="M3 12q5.5-6.5 12 0-6.5 6.5-12 0zM15 12l5-4v8z"/><path d="M7 9.5l1.5 5M10 9l1.5 6"/>',
+  batido: '<path d="M8 5h8l-1 15H9z"/><path d="M7.5 5h9M9 9h6"/><path d="M12 5V2.5"/>',
+  turo: '<path d="M4 11h16l-2 7H6z"/><circle cx="9" cy="9" r="1.3"/><circle cx="12.5" cy="8" r="1.3"/><circle cx="15.5" cy="9.2" r="1.3"/>',
+  pudin: '<path d="M6 9h12l-1.5 11h-9z"/><path d="M6 9q6-6 12 0"/><path d="M12 4.5v-2"/>',
+  kefir: '<path d="M10 3h4v3l2 3v11H8V9l2-3z"/><path d="M8 13h8"/>',
+  jerky: '<path d="M5 6q4 2 7-1t7 2l-2 11q-4-2-7 1t-7-2z"/><path d="M9 10l1 4M14 9l1 4"/>',
+  barra: '<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v8M17 8v8"/>',
+  edamame: '<path d="M4 15q2-9 16-9-2 9-16 9z"/><circle cx="9" cy="12.5" r="1.5"/><circle cx="12.5" cy="11" r="1.5"/><circle cx="16" cy="9.5" r="1.5"/>',
   huevo: '<path d="M5 13l3-2 2.5 2.5L13 11l2.5 2.5L19 11v3a7 7 0 0 1-14 0z"/><circle cx="12" cy="7.5" r="3.3"/><circle cx="13.2" cy="7" r=".6" fill="currentColor"/><path d="M15.2 7.6l1.6.5-1.6.5"/>',
   pollo: '<circle cx="15.5" cy="7" r="2.4"/><path d="M14.6 4.6q1-1.8 2 0M17.8 7l1.6.6-1.6.6"/><path d="M13.2 8.6Q6 7 5 12q-1 6 6 7.5 7 .5 7-6 0-2.5-1.6-4.6"/><path d="M5.4 11L3.5 7.5l3.6 2M10.5 19.5V22M13.5 19.5V22"/>',
   muslo: '<ellipse cx="14.5" cy="8.5" rx="5.2" ry="4" transform="rotate(-45 14.5 8.5)"/><path d="M11 12l-4.5 4.5"/><circle cx="5.2" cy="16" r="1.3"/><circle cx="7.4" cy="18.4" r="1.3"/>',
@@ -1348,12 +1370,35 @@ const FICO = {
   lentejas: '<ellipse cx="9" cy="12" rx="3.3" ry="5" transform="rotate(-25 9 12)"/><ellipse cx="15.5" cy="12.5" rx="3.3" ry="5" transform="rotate(20 15.5 12.5)"/>',
   jamon: '<path d="M4 13.5C4 8 10 5 15.5 6.5S21 13 18.5 16.5 9 20 6 18 4 15 4 13.5z"/><circle cx="15" cy="10.5" r="1.6"/>'
 };
-function ficon(id) { const p = FICO[id]; return p ? '<span style="width:34px;height:34px;border-radius:50%;background:var(--c2);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="var(--lime)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + p + "</svg></span>" : ""; }
+function ficon(id) { const p = FICO[id] || '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7q1-2 0-4M12 7q1-2 0-4M16 7q1-2 0-4"/>'; return p ? '<span style="width:34px;height:34px;border-radius:50%;background:var(--c2);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="var(--lime)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + p + "</svg></span>" : ""; }
 // 1½ en vez de 1.5
 function fq(n) { n = +n || 0; const w = Math.floor(n), h = n - w >= 0.5; return w ? w + (h ? "½" : "") : (h ? "½" : "0"); }
 const FAT_TXT = "alto en grasa";
 function protDay(ds) { const p = (S.logs[ds] || {}).prot || {}; return p; }
-function protOf(ds) { return +protDay(ds).kg || 0; }
+function protOf(ds) { const m = macDay(ds).p; return m ? m : (+protDay(ds).kg || 0); }
+// 23 dic: los totales del día copiados de la app Macros (kcal, proteína, grasa, carbos). Se guardan como mk/mp/mf/mc.
+const MAC_K = [["mk", "k", "kcal", "Calorías del día (kcal) · Macros"], ["mp", "p", "Prot g", "Proteína del día (g) · Macros"], ["mc", "c", "Carb g", "Carbohidratos del día (g) · Macros"], ["mf", "f", "Grasa g", "Grasa del día (g) · Macros"]];
+function macDay(ds) { const l = S.logs[ds] || {}, o = {}; MAC_K.forEach(function (m) { const v = l[m[0]]; o[m[1]] = v && v.kg !== "" && v.kg != null && +v.kg > 0 ? +v.kg : null; }); return o; }
+function setMac(ds, id, v) {
+  v = String(v).replace(",", ".").trim(); const y = $("p-hoy").scrollTop; S.logs[ds] = S.logs[ds] || {};
+  if (v === "") delete S.logs[ds][id];
+  else { const n = Math.round(+v); if (!(n >= 0)) { toast("Escribe solo el número"); renderHoy(); return; } S.logs[ds][id] = { kg: n }; }
+  touch(); save(); schedPush(); renderHoy(); $("p-hoy").scrollTop = y;
+}
+function macHTML(ds, k) {
+  const n = NUT[k || "train"], m = macDay(ds), any = m.k || m.p || m.c || m.f;
+  const st = function (key) {
+    const v = m[key]; if (!v) return '<small class="mu">—</small>';
+    if (key === "k") { const d = v - n.k; return Math.abs(d) <= 150 ? '<small style="color:var(--lime)">✓ en meta</small>' : d > 0 ? '<small style="color:var(--warn)">+' + d + " de más</small>" : '<small style="color:' + (d < -500 ? "var(--warn)" : "var(--mu2)") + '">' + d + "</small>"; }
+    if (key === "p") return v >= n.p ? '<small style="color:var(--lime)">✓ meta</small>' : '<small style="color:var(--warn)">faltan ' + (n.p - v) + "</small>";
+    if (key === "f") return v <= n.f ? '<small style="color:var(--lime)">✓ bien</small>' : '<small style="color:var(--warn)">+' + (v - n.f) + " de más</small>";
+    return '<small class="mu">meta ' + n.c + "</small>";
+  };
+  return '<div class="card" style="padding:12px 14px"><div class="row sp"><b>Lo que comiste hoy</b><span class="sm mu">copiado de Macros</span></div>' +
+    '<div class="macros" style="margin-top:8px">' + MAC_K.map(function (x) { const v = m[x[1]];
+      return '<div class="mac' + (x[1] === "k" ? " k" : "") + '" style="padding:8px 4px"><input class="inp" type="number" inputmode="numeric" min="0" style="text-align:center;padding:8px 2px;font-family:Manrope;font-weight:800;font-size:17px" placeholder="' + (x[1] === "k" ? n.k : x[1] === "p" ? n.p : x[1] === "c" ? n.c : n.f) + '" value="' + (v || "") + '" onchange="setMac(\'' + ds + "','" + x[0] + '\',this.value)"><small style="display:block;margin-top:4px">' + x[2] + "</small>" + st(x[1]) + "</div>"; }).join("") + "</div>" +
+    '<p class="sm mu" style="margin-top:8px">' + (any ? "La proteína de Macros es el total del día: es la que cuenta para tu meta." : "Por la noche, copia aquí los 4 totales del día de tu app Macros. En gris, tu meta de hoy.") + "</p></div>";
+}
 let _protOpen = null;   // el desplegable de alimentos sigue abierto mientras marcas
 function setFood(ds, id, d) {
   _protOpen = ds; const y = $("p-hoy").scrollTop;
@@ -1383,14 +1428,15 @@ function protGap(left) {
 function protHTML(ds) {
   const p = protDay(ds), n = p.n || {}, g = protOf(ds), goal = NUT.train.p, pct = Math.min(100, Math.round(g / goal * 100)), vit = ((S.logs[ds] || {}).vit || {}).top;
   const chosen = FOODS.filter(function (f) { return n[f[0]]; });
-  let h = '<div class="card" style="padding:12px 14px"><div class="row sp"><b>Proteína de hoy</b><span><b style="color:var(--lime);font-family:Manrope;font-size:26px">' + g + '</b><span class="sm mu"> / ' + goal + " g</span></span></div>" +
+  let h = '<div class="card" style="padding:12px 14px"><div class="row sp"><b>Proteína de hoy</b><span><b style="color:var(--lime);font-family:Manrope;font-size:26px">' + g + '</b><span class="sm mu"> / ' + goal + " g" + (macDay(ds).p ? " · total de Macros" : "") + "</span></span></div>" +
     '<div style="height:8px;border-radius:4px;background:var(--c2);margin:8px 0 8px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:var(--lime)"></div></div>' +
     '<p class="sm" style="margin-bottom:8px;color:' + (g >= goal ? "var(--lime)" : "var(--mu2)") + '">' + (g >= goal ? "✓ Meta cumplida" : "Te faltan " + (goal - g) + " g · por ejemplo: " + protGap(goal - g)) + "</p>" +
     (chosen.length || +p.extra || (g && !p.n) ? '<div class="sm mu2" style="margin-bottom:8px">Hoy: ' + chosen.map(function (f) { return "<b style=\"color:var(--tx)\">" + fq(n[f[0]]) + "×</b> " + f[1].toLowerCase(); }).concat(+p.extra || (g && !p.n) ? ["<b style=\"color:var(--tx)\">" + (+p.extra || g) + " g</b> anotados antes"] : []).join(" · ") + "</div>" : "") +
+    (chosen.length ? '<div class="sm mu" style="margin:-4px 0 8px">Estos alimentos suman ≈ ' + Math.round(chosen.reduce(function (t, f) { return t + n[f[0]] * f[5]; }, 0)) + ' kcal y ' + Math.round(chosen.reduce(function (t, f) { return t + n[f[0]] * f[6]; }, 0)) + ' g de grasa</div>' : '') +
     '<details' + (_protOpen === ds || !chosen.length ? " open" : "") + ' ontoggle="_protOpen=this.open?\'' + ds + '\':null"><summary class="sm" style="cursor:pointer;color:var(--lime);font-weight:600;padding:4px 0 8px">Agregar alimentos ▾</summary>';
   FOODS.forEach(function (f) {
     const c = n[f[0]] || 0;
-    h += '<div class="row sp" style="padding:7px 0;border-top:1px solid var(--line)"><div class="row" style="gap:10px;min-width:0">' + ficon(f[0]) + '<div style="min-width:0"><div style="font-size:14px;font-weight:600">' + f[1] + (f[4] ? ' <span class="sm" style="color:var(--warn);font-weight:500">· ' + FAT_TXT + "</span>" : "") + '</div><div class="sm mu">' + f[2] + " = <b style=\"color:var(--tx)\">" + f[3] + " g</b> de proteína</div></div></div>" +
+    h += '<div class="row sp" style="padding:7px 0;border-top:1px solid var(--line)"><div class="row" style="gap:10px;min-width:0">' + ficon(f[0]) + '<div style="min-width:0"><div style="font-size:14px;font-weight:600">' + f[1] + (f[4] ? ' <span class="sm" style="color:var(--warn);font-weight:500">· ' + FAT_TXT + "</span>" : "") + '</div><div class="sm mu">' + f[2] + " = <b style=\"color:var(--tx)\">" + f[3] + " g</b> de proteína · " + f[5] + " kcal · " + f[6] + " g grasa</div></div></div>" +
       '<div class="row" style="gap:6px;flex-shrink:0"><button class="chip" style="width:34px;padding:7px 0" onclick="setFood(\'' + ds + "','" + f[0] + '\',-1)">−</button>' +
       '<b style="min-width:22px;text-align:center;color:' + (c ? "var(--lime)" : "var(--mu)") + '">' + fq(c) + '</b><button class="chip" style="width:34px;padding:7px 0" onclick="setFood(\'' + ds + "','" + f[0] + '\',0.5)">+½</button><button class="chip" style="width:34px;padding:7px 0;' + (c ? "background:var(--lime);color:var(--limeInk)" : "") + '" onclick="setFood(\'' + ds + "','" + f[0] + '\',1)">+</button></div></div>';
   });
@@ -1841,6 +1887,7 @@ function cDay(d) {
   const sl = (S.sleeph || []).filter(function (r) { return r[0] === d; })[0];
   if (sl) o.noche = { horas_sueno: cNum(sl[2]), score_sueno: cNum(sl[1]), recarga_nocturna_1a6: cNum(sl[3]), ans: cNum(sl[4]) };
   const pg = protOf(d); if (pg) o.proteina_g = pg;
+  const md = macDay(d); if (md.k || md.f || md.c) o.macros_del_dia = { kcal: md.k, proteina_g: md.p, carbos_g: md.c, grasa_g: md.f };
   const tt = (S.tests || []).find(function (x) { return x.d === d; });
   if (tt) { const pr = {}; [["squat", "sentadilla_5RM_kg"], ["trap", "peso_muerto_5RM_kg"], ["bench", "banca_5RM_kg"], ["ohp", "press_militar_5RM_kg"], ["pull", "dominada_lastre_5RM_kg"], ["row2k", "remo_2000m_tiempo"], ["km1", "1km_tiempo"]].forEach(function (p) { if (tt[p[0]] != null && tt[p[0]] !== "") pr[p[1]] = tt[p[0]]; }); if (Object.keys(pr).length) o.pruebas_hechas = pr; }
   return o;
